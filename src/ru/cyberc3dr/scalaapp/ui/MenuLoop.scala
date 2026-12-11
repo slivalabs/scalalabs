@@ -8,11 +8,10 @@ import ru.cyberc3dr.scalaapp.utils.{EnvironmentChecker, Logging}
 import java.io.{File, FileWriter, PrintWriter}
 import scala.util.Try
 
-final class MenuLoop(ui: UI, reportBuffer: ReportBuffer):
-
-  def run(): IO[Unit] =
+final class MenuLoop(reportBuffer: ReportBuffer, cmds:List[String])(using ui: UI):
+  val io: IO[Unit] =
     for
-      _ <- EnvironmentChecker.doCheck(ui)
+      _ <- EnvironmentChecker.checked(cmds)
       _ <- ui.writeLine("Command line interface started.")
       _ <- loop()
     yield ()

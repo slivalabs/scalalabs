@@ -35,13 +35,15 @@ object App:
     // меню можно крутить на одной из реализаций UI:
     //  - CLI  — реальный терминал;
     //  - PredefinedUI — предопределённый ввод (аргументы запуска, для тестов и демо).
-    val ui: UI =
+    given UI =
       if args.nonEmpty then PredefinedUI(args.toSeq)
       else CLI
       
     CommandRegistry.registerDefaults()
-      
-    MenuLoop(ui, reportBuffer).run().run() // запуск IO в MenuLoop
+
+    val cmds = List("ifconfig", "route", "ping", "nslookup", "dig", "traceroute", "curl")
+    
+    MenuLoop(reportBuffer, cmds).io.run() // запуск IO в MenuLoop
 
   /** Загружает и проверяет конфигурацию */
   def reloadConfiguration(): Either[ConfigError, AppConfig] =

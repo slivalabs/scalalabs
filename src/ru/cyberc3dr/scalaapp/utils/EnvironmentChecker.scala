@@ -14,14 +14,14 @@ case class EnvironmentReport(checks: List[UtilityCheck]):
   def missing: List[UtilityCheck] = checks.filterNot(_.available)
 
 object EnvironmentChecker:
-
-  private val cmds = List("ifconfig", "route", "ping", "nslookup", "dig", "traceroute", "curl")
+  
 
   private var report: Option[EnvironmentReport] = None
 
-  def doCheck(ui: UI): IO[Unit] =
+  // checked(cmds)
+  def checked(cmds:List[String])(using ui: UI): IO[Unit] =
     for
-      result <- check()
+      result <- check(cmds)
       _ <- result match
         case Left(error) => ui.writeError(error.format)
         case Right(report) =>
@@ -32,7 +32,7 @@ object EnvironmentChecker:
     yield ()
 
   /** Полная проверка */
-  def check(): IO[Either[ExecutionError, EnvironmentReport]] =
+  def check(cmds:List[String]): IO[Either[ExecutionError, EnvironmentReport]] =
     IO(() => {
       val os = System.getProperty("os.name").toLowerCase
       if !os.contains("mac") then Left(PlatformNotSupported(os))
